@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drift Masters</title>
+    <link rel="stylesheet" href="style.css?v=3">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <script>
+        window.addEventListener('error', function (event) {
+            const err = document.createElement('div');
+            err.style = "position:absolute;top:10px;left:10px;z-index:9999;background:red;color:white;padding:20px;font-size:20px;";
+            err.textContent = "ERROR: " + event.message + " at " + event.filename + ":" + event.lineno;
+            document.body.appendChild(err);
+        });
+    </script>
+    <div id="ui-layer">
+        <div id="speedometer">
+            <div class="speed-value">0</div>
+            <div class="speed-unit">KM/H</div>
+        </div>
+        <div id="mission-hud" class="glass-panel hidden">
+            <div id="mission-title">DRIFT CHALLENGE</div>
+            <div id="mission-objective">Score: <span id="mission-score">0</span> / <span id="mission-target">500</span>
+            </div>
+            <div id="mission-timer">00:30</div>
+        </div>
+        <div id="controls-info">
+            <h3>Controls</h3>
+            <p><strong>W / &uarr;</strong> : Accelerate</p>
+            <p><strong>S / &darr;</strong> : Brake / Reverse</p>
+            <p><strong>A / &larr;</strong> : Steer Left</p>
+            <p><strong>D / &rarr;</strong> : Steer Right</p>
+            <p><strong>Space</strong> : Handbrake / Drift</p>
+            <p><strong>M</strong> : Change Map</p>
+        </div>
+        <div id="ui-overlay" class="overlay">
+            <!-- Start Screen -->
+            <div id="start-screen" class="modal">
+                <h2 style="font-size: 36px; margin-bottom: 10px;">DRIFT MASTERS</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px; font-family: 'Orbitron', sans-serif;">ARE YOU
+                    READY TO DRIFT?</p>
+                <button type="button" id="btn-start" class="action-btn">START GAME</button>
+            </div>
+
+            <!-- Car Selection Screen (Shop) -->
+            <div id="car-selection" class="modal hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>GARAGE</h2>
+                    <div id="coin-display"
+                        style="color: gold; font-family: 'Orbitron', sans-serif; font-size: 20px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">
+                        <span id="coin-amount">0</span> COINS
+                    </div>
+                </div>
+                <div class="options-grid">
+                    <button data-car="classic" data-price="0" class="car-btn active">
+                        CLASSIC DRIFTER
+                        <div class="car-status">OWNED</div>
+                    </button>
+                    <button data-car="lambo" data-price="1000" class="car-btn locked">
+                        LAMBO V12
+                        <div class="car-status">1000 COINS</div>
+                    </button>
+                </div>
+                <div id="shop-message"
+                    style="color: #ff0000; font-family: 'Inter', sans-serif; min-height: 20px; margin-bottom: 10px; font-weight: bold;">
+                </div>
+                <button type="button" id="btn-next-car" class="action-btn">NEXT</button>
+            </div>
+
+            <!-- Map Selection Screen -->
+            <div id="map-selection" class="modal hidden">
+                <h2>SELECT MAP</h2>
+                <div class="options-grid">
+                    <button data-map="daylight" class="map-btn active">DAYLIGHT CITY</button>
+                    <button data-map="neon" class="map-btn">NEON SYNTHWAVE</button>
+                    <button data-map="desert" class="map-btn">DESERT CANYON</button>
+                </div>
+
+                <h2 style="margin-top: 20px; font-size: 20px;">SELECT MISSION</h2>
+                <div class="options-grid" style="flex-direction: row; justify-content: center;">
+                    <button data-mission="race" class="mission-btn active" style="flex:1;">CHECKPOINT RACE</button>
+                    <button data-mission="drift" class="mission-btn" style="flex:1;">DRIFT TARGET</button>
+                </div>
+
+                <button type="button" id="btn-drive" class="action-btn" style="margin-top: 15px;">DRIVE</button>
+            </div>
+        </div>
+        <div id="brand">DRIFT MASTERS</div>
+        <div class="minimap-container glass-panel">
+            <canvas id="minimapCanvas" width="200" height="200"></canvas>
+            <div class="minimap-label">MINIMAP</div>
+        </div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/RGBELoader.js"></script>
+    <script src="game_v4.js?v=3"></script>
+</body>
+
+</html>
